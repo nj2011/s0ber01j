@@ -1,0 +1,1 @@
+# zero dependencies — stdlib Python only; solver is a prebuilt binary
