@@ -3,7 +3,7 @@ services:
     name: turnstile-solver
     env: python
     buildCommand: ""
-    startCommand: python3 api.py
+    startCommand: chmod +x challenge && python3 api.py
     envVars:
       - key: BIND
         value: 0.0.0.0

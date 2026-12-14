@@ -54,6 +54,10 @@ def _solve(url: str, sitekey: str, proxy: str = "", action: str = "",
     log_id = f"{int(t0 * 1000) % 100000:05d}"
     tail: list[str] = []          # last stderr lines, for real error messages
     try:
+        try:
+            os.chmod(SOLVER, 0o755)  # git may store the binary as 100644
+        except OSError:
+            pass
         cmd = [str(SOLVER), "--page", url, "--solve",
                "--fingerprint", str(PROFILE),
                "--blank-page", "--sitekey", sitekey]
@@ -101,6 +105,9 @@ def _solve(url: str, sitekey: str, proxy: str = "", action: str = "",
             tail[-1] if tail else (out or "no output").strip().splitlines()[-1])
         print(f"[{log_id}] FAILED in {time.time() - t0:.2f}s", flush=True)
         return {"success": False, "err": err[:200]}
+    except Exception as e:  # never drop the connection (Render would show 502)
+        import traceback; traceback.print_exc()
+        return {"success": False, "err": f"{type(e).__name__}: {e}"[:200]}
     finally:
         with _active_lock:
             _active -= 1
@@ -133,6 +140,10 @@ class H(BaseHTTPRequestHandler):
             with _active_lock:
                 active = _active
             self._send(200, {"ok": True, "active": active, "maxActive": MAX_ACTIVE})
+        elif u.path == "/":
+            self._send(200, {"ok": True, "service": "turnstile-solver",
+                             "endpoints": ["GET /health", "GET /solve?url=...&sitekey=...",
+                                           "POST /token", "POST /tokens"]})
         else:
             self._send(404, {"ok": False, "err": "not found"})
 
@@ -175,6 +186,10 @@ def main():
     if not SOLVER.exists():
         print(f"solver missing: {SOLVER}", file=__import__("sys").stderr)
         raise SystemExit(1)
+    try:
+        os.chmod(SOLVER, 0o755)
+    except OSError as e:
+        print(f"warning: chmod solver failed: {e}", flush=True)
     print(f"turnstile solver API (browserless): http://{BIND}:{PORT}", flush=True)
     print("  GET /solve?url=...&sitekey=...  |  GET /health  |  POST /token, /tokens", flush=True)
     ThreadingHTTPServer((BIND, PORT), H).serve_forever()
