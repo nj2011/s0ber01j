@@ -1,2 +1,0 @@
-patchright==1.64.4
-ddddocr==1.6.1
