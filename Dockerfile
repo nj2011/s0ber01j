@@ -11,6 +11,7 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY api.py challenge safari-26-ios.json ./
-RUN chmod +x challenge
+COPY safari-26-ios ./safari-26-ios/
+RUN chmod +x challenge && ls -R safari-26-ios
 
 CMD ["python3", "api.py"]
