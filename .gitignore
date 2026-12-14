@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+Results/
+*.log
+*.har
+proxies.txt
+combo.txt
+.env
+
+# extracted source archive (not needed to run)
+turnstile-solver-full-reversed-main/

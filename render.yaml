@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: turnstile-solver
+    env: python
+    buildCommand: ""
+    startCommand: python3 api.py
+    envVars:
+      - key: PORT
+        value: 6767
+      - key: BIND
+        value: 0.0.0.0
+      - key: MAX_ACTIVE
+        value: "16"
